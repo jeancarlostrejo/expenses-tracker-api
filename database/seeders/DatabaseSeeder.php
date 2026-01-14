@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
+use App\Models\Expense;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +17,18 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::factory(5)->create()->each(function ($user) {
+            // Creamos categorías en memoria y luego las guardamos a través de la relación del usuario
+            $categories = Category::factory(5)->make();
+            $user->categories()->saveMany($categories);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+            $categories->each(function ($category) use ($user) {
+                $expenses = Expense::factory(7)->make([
+                    'category_id' => $category->id,
+                ]);
+
+                $user->expenses()->saveMany($expenses);
+            });
+        });
     }
 }
