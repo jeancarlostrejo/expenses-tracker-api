@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DateRangeRequest;
 use App\Http\Requests\StoreExpenseRequest;
 use App\Http\Requests\UpdateExpenseRequest;
 use App\Http\Resources\ExpenseResource;
 use App\Models\Expense;
+use App\Services\ReportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -14,6 +16,8 @@ use Illuminate\Support\Facades\Auth;
 
 class ExpenseController extends Controller
 {
+    public function __construct(private ReportService $reportService) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -69,21 +73,8 @@ class ExpenseController extends Controller
      */
     public function totalByCategory(Request $request): JsonResponse
     {
-        $totals = Auth::user()->expenses()
-            ->selectRaw('category_id, SUM(amount) as total')
-            ->groupBy('category_id')
-            ->with('category:id,name,color')
-            ->get();
+        $data = $this->reportService::generateTotalByCategory(Auth::user());
 
-        return response()->json([
-            'data' => $totals->map(fn($item) => [
-                'category' => [
-                    'id' => $item->category->id,
-                    'name' => $item->category->name,
-                    'color' => $item->category->color,
-                ],
-                'total' => $item->total,
-            ])
-        ]);
+        return response()->json(['data' => $data]);
     }
 }
