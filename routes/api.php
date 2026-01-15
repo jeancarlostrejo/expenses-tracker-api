@@ -17,7 +17,7 @@ Route::prefix('auth')->group(function () {
 });
 
 // Categories Routes
-Route::prefix('categories')->apiResource('categories', CategoryController::class)->middleware('auth:sanctum');
+Route::apiResource('categories', CategoryController::class)->middleware('auth:sanctum');
 
 // Expenses Routes
 Route::prefix('expenses')->middleware(['auth:sanctum'])->group(function () {
