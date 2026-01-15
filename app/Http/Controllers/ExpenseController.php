@@ -93,4 +93,14 @@ class ExpenseController extends Controller
 
         return response()->json(['data' => $data]);
     }
+
+    public function monthlyReport(Request $request, int $year): JsonResponse
+    {
+        $data = $this->reportService::monthlyReport(
+            Auth::user(),
+            $year
+        );
+
+        return response()->json(['data' => $data]);
+    }
 }
