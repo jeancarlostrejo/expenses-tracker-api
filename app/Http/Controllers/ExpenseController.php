@@ -63,4 +63,27 @@ class ExpenseController extends Controller
 
         return response()->json(null, Response::HTTP_NO_CONTENT);
     }
+
+    /**
+     * Total expenses by category
+     */
+    public function totalByCategory(Request $request): JsonResponse
+    {
+        $totals = Auth::user()->expenses()
+            ->selectRaw('category_id, SUM(amount) as total')
+            ->groupBy('category_id')
+            ->with('category:id,name,color')
+            ->get();
+
+        return response()->json([
+            'data' => $totals->map(fn($item) => [
+                'category' => [
+                    'id' => $item->category->id,
+                    'name' => $item->category->name,
+                    'color' => $item->category->color,
+                ],
+                'total' => $item->total,
+            ])
+        ]);
+    }
 }
