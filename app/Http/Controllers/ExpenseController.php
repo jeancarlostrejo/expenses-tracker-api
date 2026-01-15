@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class ExpenseController extends Controller
 {
@@ -44,6 +45,8 @@ class ExpenseController extends Controller
      */
     public function show(Expense $expense): JsonResource
     {
+        Gate::authorize('view', $expense);
+
         return new ExpenseResource($expense->load(['category', 'user']));
     }
 
@@ -52,6 +55,8 @@ class ExpenseController extends Controller
      */
     public function update(UpdateExpenseRequest $request, Expense $expense): JsonResource
     {
+        Gate::authorize('update', $expense);
+
         $expense->update($request->validated());
         $expense->load('category');
 
@@ -63,6 +68,8 @@ class ExpenseController extends Controller
      */
     public function destroy(Expense $expense): JsonResponse
     {
+        Gate::authorize('delete', $expense);
+
         $expense->delete();
 
         return response()->json(null, Response::HTTP_NO_CONTENT);

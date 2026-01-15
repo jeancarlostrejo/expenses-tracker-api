@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class CategoryController extends Controller
 {
@@ -39,6 +40,8 @@ class CategoryController extends Controller
      */
     public function show(Category $category): JsonResource
     {
+        Gate::authorize('view', $category);
+
         return new CategoryResource($category);
     }
 
@@ -47,6 +50,8 @@ class CategoryController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category): JsonResource
     {
+        Gate::authorize('update', $category);
+
         $category->update($request->validated());
 
         return new CategoryResource($category);
@@ -57,6 +62,8 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category): JsonResponse
     {
+        Gate::authorize('delete', $category);
+
         $category->delete();
 
         return response()->json(null, Response::HTTP_NO_CONTENT);
