@@ -22,6 +22,7 @@ Route::prefix('categories')->apiResource('categories', CategoryController::class
 // Expenses Routes
 Route::prefix('expenses')->middleware(['auth:sanctum'])->group(function () {
     Route::get('/categories', [ExpenseController::class, 'totalByCategory']);
+    Route::get('/summary', [ExpenseController::class, 'summary']);
     Route::get('/', [ExpenseController::class, 'index']);
     Route::post('/', [ExpenseController::class, 'store']);
     Route::get('/{expense}', [ExpenseController::class, 'show']);

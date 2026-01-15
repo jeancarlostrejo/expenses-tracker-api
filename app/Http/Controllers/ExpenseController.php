@@ -77,4 +77,20 @@ class ExpenseController extends Controller
 
         return response()->json(['data' => $data]);
     }
+
+    /**
+     * Expense summary by date range
+     */
+    public function summary(DateRangeRequest $request): JsonResponse
+    {
+        ['start_date' => $startDate, 'end_date' => $endDate] = $request->validated();
+
+        $data = $this->reportService::summaryByDateRange(
+            Auth::user(),
+            $startDate,
+            $endDate
+        );
+
+        return response()->json(['data' => $data]);
+    }
 }
