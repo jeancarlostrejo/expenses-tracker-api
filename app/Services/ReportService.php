@@ -48,9 +48,11 @@ class ReportService
             'total_expenses' => Number::currency($expenses->sum('amount') ?? 0),
             'average' => Number::currency($expenses->avg('amount') ?? 0),
             'by_category' => $expenses->groupBy('category_id')->map(function ($items) {
+                $item = $items->first();
+
                 return [
-                    'id' => $items->first()->category->id,
-                    'name' => $items->first()->category->name,
+                    'id' => $item->category->id,
+                    'name' => $item->category->name,
                     'total' => Number::currency($items->sum('amount') ?? 0),
                     'count' => $items->count(),
                 ];
